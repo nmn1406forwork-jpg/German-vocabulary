@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wetterwörter – German Weather Vocabulary (A2)</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Pacifico&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --sky: #4A90D9; --sky-light: #B8D9F5; --sun: #FFD93D;
+    --cloud: #F0F8FF; --rain: #7BB8E8; --grass: #6BCB77;
+    --warm: #FF6B6B; --snow: #E8F4FD; --text-dark: #2C3E50;
+    --text-mid: #5D7B8A; --card-bg: rgba(255,255,255,0.92); --radius: 16px;
+  }
+  body { font-family: 'Nunito', sans-serif; background: #B8D9F5; min-height: 100vh; display: flex; justify-content: center; padding: 20px; }
+  #app {
+    max-width: 720px; width: 100%;
+    background: linear-gradient(180deg, #87CEEB 0%, #B8D9F5 40%, #D4EDDA 100%);
+    border-radius: 20px; min-height: 600px; position: relative; overflow: hidden;
+  }
+  .sky-bg { position: absolute; top: 0; left: 0; right: 0; height: 180px; background: linear-gradient(180deg, #5BA4D4 0%, #87CEEB 100%); z-index: 0; }
+  .cloud { position: absolute; background: white; border-radius: 50px; opacity: 0.85; }
+  .cloud::before, .cloud::after { content: ''; position: absolute; background: white; border-radius: 50%; }
+  .c1 { width: 80px; height: 28px; top: 22px; left: 60px; animation: drift 18s linear infinite; }
+  .c1::before { width: 36px; height: 36px; top: -18px; left: 10px; }
+  .c1::after { width: 26px; height: 26px; top: -12px; left: 34px; }
+  .c2 { width: 60px; height: 22px; top: 50px; left: 440px; animation: drift 24s linear infinite; }
+  .c2::before { width: 28px; height: 28px; top: -14px; left: 8px; }
+  .c2::after { width: 20px; height: 20px; top: -8px; left: 26px; }
+  .c3 { width: 50px; height: 18px; top: 18px; right: 100px; animation: drift 20s linear infinite reverse; }
+  .c3::before { width: 22px; height: 22px; top: -12px; left: 6px; }
+  .c3::after { width: 16px; height: 16px; top: -8px; left: 20px; }
+  @keyframes drift { from { transform: translateX(0); } to { transform: translateX(30px); } }
+  .sun-icon { position: absolute; top: 14px; right: 30px; width: 54px; height: 54px; z-index: 1; animation: sunSpin 20s linear infinite; }
+  .sun-circle { fill: #FFD93D; }
+  .sun-ray { stroke: #FFD93D; stroke-width: 3; stroke-linecap: round; }
+  @keyframes sunSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .header { position: relative; z-index: 2; text-align: center; padding: 28px 20px 16px; }
+  .app-title { font-family: 'Pacifico', cursive; font-size: 28px; color: white; text-shadow: 2px 3px 0 rgba(0,0,0,0.15); letter-spacing: 1px; }
+  .app-subtitle { font-size: 13px; color: rgba(255,255,255,0.9); margin-top: 4px; font-weight: 600; letter-spacing: 0.5px; }
+  .tabs { display: flex; gap: 6px; padding: 0 16px 14px; position: relative; z-index: 2; flex-wrap: wrap; justify-content: center; }
+  .tab { padding: 7px 14px; border-radius: 50px; border: none; cursor: pointer; font-family: 'Nunito', sans-serif; font-size: 12px; font-weight: 700; transition: all 0.2s; white-space: nowrap; background: rgba(255,255,255,0.3); color: white; }
+  .tab:hover { background: rgba(255,255,255,0.5); }
+  .tab.active { background: white; color: var(--sky); box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+  .content { position: relative; z-index: 2; padding: 0 16px; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .card { background: var(--card-bg); border-radius: var(--radius); padding: 18px; margin-bottom: 14px; backdrop-filter: blur(4px); border: 1.5px solid rgba(255,255,255,0.8); box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+  .section-title { font-size: 15px; font-weight: 800; color: var(--text-dark); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .section-badge { background: var(--sky); color: white; font-size: 10px; padding: 3px 10px; border-radius: 50px; font-weight: 700; }
+  .vocab-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .vocab-item { background: white; border-radius: 12px; padding: 12px 14px; border: 2px solid transparent; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  .vocab-item:hover { border-color: var(--sky-light); transform: translateY(-1px); }
+  .vocab-emoji { font-size: 22px; }
+  .vocab-de { font-size: 14px; font-weight: 800; color: var(--text-dark); }
+  .vocab-en { font-size: 12px; color: var(--text-mid); font-weight: 600; }
+  .vocab-art { font-size: 10px; color: #9B59B6; font-weight: 700; margin-top: 1px; }
+  .match-area { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .match-col-label { font-size: 11px; font-weight: 800; color: var(--text-mid); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .match-item { padding: 10px 14px; border-radius: 10px; border: 2px solid #E8EFF5; font-size: 13px; font-weight: 700; cursor: pointer; text-align: center; transition: all 0.2s; background: white; margin-bottom: 8px; color: var(--text-dark); }
+  .match-item:hover { border-color: var(--sky); background: #F0F8FF; }
+  .match-item.selected { border-color: var(--sky); background: #E3F2FD; color: var(--sky); }
+  .match-item.matched-ok { border-color: #6BCB77; background: #F0FAF1; color: #2E7D32; }
+  .match-item.matched-err { border-color: #FF6B6B; background: #FFF0F0; color: #C62828; }
+  .match-item.disabled { cursor: default; opacity: 0.7; }
+  .mcq-question { font-size: 15px; font-weight: 700; color: var(--text-dark); margin-bottom: 14px; line-height: 1.5; }
+  .mcq-options { display: grid; gap: 8px; }
+  .mcq-btn { padding: 12px 16px; border-radius: 12px; border: 2px solid #E8EFF5; background: white; cursor: pointer; font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 700; text-align: left; transition: all 0.2s; color: var(--text-dark); display: flex; align-items: center; gap: 10px; }
+  .mcq-btn:hover:not(:disabled) { border-color: var(--sky); background: #F0F8FF; }
+  .mcq-btn.correct { border-color: #6BCB77; background: #F0FAF1; color: #2E7D32; }
+  .mcq-btn.wrong { border-color: #FF6B6B; background: #FFF0F0; color: #C62828; }
+  .mcq-btn:disabled { cursor: default; }
+  .mcq-indicator { font-size: 16px; }
+  .mcq-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; }
+  .mcq-progress { font-size: 12px; color: var(--text-mid); font-weight: 700; }
+  .nav-btn { padding: 8px 18px; border-radius: 50px; border: none; cursor: pointer; font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 700; background: var(--sky); color: white; transition: all 0.2s; }
+  .nav-btn:hover { background: #3A7BC8; }
+  .nav-btn:disabled { opacity: 0.4; cursor: default; }
+  .score-bar { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+  .score-track { flex: 1; height: 8px; background: #E8EFF5; border-radius: 50px; overflow: hidden; }
+  .score-fill { height: 100%; background: linear-gradient(90deg, #6BCB77, #4A90D9); border-radius: 50px; transition: width 0.5s; }
+  .score-label { font-size: 12px; font-weight: 800; color: var(--text-dark); min-width: 40px; text-align: right; }
+  .streak-banner { background: linear-gradient(135deg, #FFD93D, #FF6B6B); color: white; text-align: center; padding: 10px; border-radius: 12px; font-size: 13px; font-weight: 800; margin-bottom: 12px; display: none; }
+  .sb-prompt { font-size: 14px; color: var(--text-dark); font-weight: 600; margin-bottom: 12px; line-height: 1.5; }
+  .sb-word-bank { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; padding: 14px; background: #F8FBFF; border-radius: 12px; min-height: 54px; border: 2px dashed #C8DEF0; }
+  .sb-word { padding: 6px 14px; border-radius: 50px; border: 2px solid #D0E8FB; background: white; cursor: pointer; font-size: 13px; font-weight: 700; transition: all 0.2s; color: var(--text-dark); }
+  .sb-word:hover { border-color: var(--sky); background: #E3F2FD; }
+  .sb-word.used { opacity: 0.3; cursor: default; }
+  .sb-drop-area { min-height: 52px; border: 2px dashed #B8D9F5; border-radius: 12px; padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: white; margin-bottom: 12px; font-size: 12px; color: #A0B8C8; font-weight: 600; }
+  .sb-placed { padding: 6px 12px; border-radius: 50px; background: #4A90D9; color: white; font-size: 13px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+  .sb-placed .remove { opacity: 0.7; font-size: 11px; }
+  .sb-placed:hover { background: #3A7BC8; }
+  .result-box { padding: 12px 16px; border-radius: 12px; font-size: 13px; font-weight: 700; margin-top: 10px; display: none; }
+  .result-ok { background: #F0FAF1; color: #2E7D32; border: 2px solid #6BCB77; }
+  .result-err { background: #FFF0F0; color: #C62828; border: 2px solid #FF6B6B; }
+  .fw-prompt { font-size: 14px; color: var(--text-dark); font-weight: 600; margin-bottom: 10px; line-height: 1.5; padding: 12px; background: #FFF9E6; border-radius: 10px; border-left: 4px solid var(--sun); }
+  .fw-hints { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .fw-hint { padding: 4px 10px; background: #E8F4FD; border-radius: 50px; font-size: 11px; font-weight: 700; color: #2C6B9A; cursor: pointer; border: 1.5px solid #B8D9F5; transition: all 0.2s; }
+  .fw-hint:hover { background: #B8D9F5; }
+  .fw-textarea { width: 100%; min-height: 100px; border: 2px solid #D0E8FB; border-radius: 12px; padding: 12px; font-family: 'Nunito', sans-serif; font-size: 14px; font-weight: 600; color: var(--text-dark); resize: vertical; outline: none; background: white; line-height: 1.6; }
+  .fw-textarea:focus { border-color: var(--sky); }
+  .fw-toolbar { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+  .fw-count { font-size: 12px; color: var(--text-mid); font-weight: 700; }
+  .ai-btn { padding: 9px 18px; border-radius: 50px; border: none; cursor: pointer; background: linear-gradient(135deg, #4A90D9, #7B5EA7); color: white; font-family: 'Nunito', sans-serif; font-size: 12px; font-weight: 800; transition: all 0.2s; letter-spacing: 0.3px; }
+  .ai-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(74,144,217,0.4); }
+  .ai-feedback { margin-top: 12px; padding: 14px; background: #F8F0FF; border-radius: 12px; border: 2px solid #D4B8F0; font-size: 13px; line-height: 1.6; color: var(--text-dark); display: none; }
+  .loading-dots::after { content: ''; animation: dots 1.5s steps(4,end) infinite; }
+  @keyframes dots { 0%,20%{content:'.'} 40%{content:'..'} 60%,80%{content:'...'} 100%{content:''} }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="sky-bg">
+    <div class="cloud c1"></div>
+    <div class="cloud c2"></div>
+    <div class="cloud c3"></div>
+  </div>
+  <svg class="sun-icon" viewBox="0 0 54 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="27" cy="27" r="11" class="sun-circle"/>
+    <line x1="27" y1="4" x2="27" y2="10" class="sun-ray"/>
+    <line x1="27" y1="44" x2="27" y2="50" class="sun-ray"/>
+    <line x1="4" y1="27" x2="10" y2="27" class="sun-ray"/>
+    <line x1="44" y1="27" x2="50" y2="27" class="sun-ray"/>
+    <line x1="10.9" y1="10.9" x2="15.1" y2="15.1" class="sun-ray"/>
+    <line x1="38.9" y1="38.9" x2="43.1" y2="43.1" class="sun-ray"/>
+    <line x1="43.1" y1="10.9" x2="38.9" y2="15.1" class="sun-ray"/>
+    <line x1="15.1" y1="38.9" x2="10.9" y2="43.1" class="sun-ray"/>
+  </svg>
+  <div class="header">
+    <div class="app-title">🌤 Wetterwörter</div>
+    <div class="app-subtitle">German Weather Vocabulary · A2 Level</div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('vocab',this)">📚 Vokabeln</button>
+    <button class="tab" onclick="switchTab('match',this)">🔗 Matching</button>
+    <button class="tab" onclick="switchTab('mcq',this)">❓ Quiz</button>
+    <button class="tab" onclick="switchTab('builder',this)">🧩 Sätze bauen</button>
+    <button class="tab" onclick="switchTab('write',this)">✍️ Freies Schreiben</button>
+  </div>
+  <div class="content">
+    <!-- VOCAB -->
+    <div id="sec-vocab" class="section active">
+      <div class="card">
+        <div class="section-title">🌍 Weather Vocabulary <span class="section-badge">22 Wörter</span></div>
+        <div class="vocab-grid" id="vocabGrid"></div>
+      </div>
+    </div>
+    <!-- MATCHING -->
+    <div id="sec-match" class="section">
+      <div class="card">
+        <div class="section-title">🔗 Match the Words <span class="section-badge">Controlled</span></div>
+        <p style="font-size:12px;color:#5D7B8A;font-weight:600;margin-bottom:14px;">Click a German word, then click its English translation.</p>
+        <div class="score-bar" style="margin-bottom:14px;">
+          <div class="score-track"><div class="score-fill" id="matchFill" style="width:0%"></div></div>
+          <div class="score-label" id="matchScoreLabel">0/8</div>
+        </div>
+        <div class="match-area">
+          <div><div class="match-col-label">🇩🇪 Deutsch</div><div id="matchDE"></div></div>
+          <div><div class="match-col-label">🇬🇧 English</div><div id="matchEN"></div></div>
+        </div>
+        <button class="nav-btn" onclick="resetMatch()" style="margin-top:12px;width:100%;">🔄 Neue Runde</button>
+      </div>
+    </div>
+    <!-- MCQ -->
+    <div id="sec-mcq" class="section">
+      <div class="card">
+        <div class="section-title">❓ Multiple Choice Quiz <span class="section-badge">Less Controlled</span></div>
+        <div id="streakBanner" class="streak-banner">🔥 Streak!</div>
+        <div id="mcqQuestion" class="mcq-question"></div>
+        <div id="mcqOptions" class="mcq-options"></div>
+        <div class="mcq-nav">
+          <div class="mcq-progress" id="mcqProgress">Question 1 / 10</div>
+          <button class="nav-btn" id="mcqNext" onclick="nextMCQ()" disabled>Weiter →</button>
+        </div>
+        <div class="score-bar" style="margin-top:14px;">
+          <div class="score-track"><div class="score-fill" id="mcqFill" style="width:0%"></div></div>
+          <div class="score-label" id="mcqScoreLabel">0/10</div>
+        </div>
+      </div>
+    </div>
+    <!-- SENTENCE BUILDER -->
+    <div id="sec-builder" class="section">
+      <div class="card">
+        <div class="section-title">🧩 Sätze bauen <span class="section-badge">Less Controlled</span></div>
+        <div id="sbPromptBox" class="sb-prompt"></div>
+        <div style="font-size:11px;color:#8AA4B5;font-weight:700;margin-bottom:8px;">WORTBANK — klick um hinzuzufügen:</div>
+        <div id="sbWordBank" class="sb-word-bank"></div>
+        <div style="font-size:11px;color:#8AA4B5;font-weight:700;margin-bottom:8px;">DEIN SATZ — klick um zu entfernen:</div>
+        <div id="sbDropArea" class="sb-drop-area"><span id="sbPlaceholder">Klicke auf Wörter oben...</span></div>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button class="nav-btn" onclick="checkSentence()" style="flex:1;">✅ Überprüfen</button>
+          <button class="nav-btn" onclick="clearSentence()" style="background:#95a5a6;">🗑 Löschen</button>
+          <button class="nav-btn" onclick="nextSentence()" style="background:#E67E22;">Nächster →</button>
+        </div>
+        <div id="sbResult" class="result-box"></div>
+      </div>
+    </div>
+    <!-- FREE WRITING -->
+    <div id="sec-write" class="section">
+      <div class="card">
+        <div class="section-title">✍️ Freies Schreiben <span class="section-badge">Free Activity</span></div>
+        <div id="fwPromptBox" class="fw-prompt"></div>
+        <div style="font-size:11px;color:#8AA4B5;font-weight:700;margin-bottom:6px;">💡 Vocabulary hints — klick to insert:</div>
+        <div class="fw-hints" id="fwHints"></div>
+        <textarea class="fw-textarea" id="fwText" placeholder="Schreib hier auf Deutsch..." oninput="updateWordCount()"></textarea>
+        <div class="fw-toolbar">
+          <div class="fw-count" id="fwCount">0 Wörter</div>
+          <button class="ai-btn" onclick="getAIFeedback()">✨ KI-Feedback</button>
+        </div>
+        <div class="ai-feedback" id="aiFeedback"></div>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button class="nav-btn" onclick="nextFWPrompt()" style="background:#E67E22;flex:1;">Nächste Aufgabe →</button>
+          <button class="nav-btn" onclick="clearFW()" style="background:#95a5a6;">🗑 Neu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const vocab = [
+  {de:'die Sonne',en:'the sun',emoji:'☀️',art:'die'},
+  {de:'der Regen',en:'the rain',emoji:'🌧️',art:'der'},
+  {de:'der Schnee',en:'the snow',emoji:'❄️',art:'der'},
+  {de:'der Wind',en:'the wind',emoji:'💨',art:'der'},
+  {de:'die Wolke',en:'the cloud',emoji:'☁️',art:'die'},
+  {de:'das Gewitter',en:'the thunderstorm',emoji:'⛈️',art:'das'},
+  {de:'der Nebel',en:'the fog',emoji:'🌫️',art:'der'},
+  {de:'der Hagel',en:'the hail',emoji:'🌨️',art:'der'},
+  {de:'das Eis',en:'the ice',emoji:'🧊',art:'das'},
+  {de:'der Regenbogen',en:'the rainbow',emoji:'🌈',art:'der'},
+  {de:'sonnig',en:'sunny',emoji:'🌞',art:'adj'},
+  {de:'regnerisch',en:'rainy',emoji:'🌦️',art:'adj'},
+  {de:'bewölkt',en:'cloudy',emoji:'🌥️',art:'adj'},
+  {de:'windig',en:'windy',emoji:'🌬️',art:'adj'},
+  {de:'kalt',en:'cold',emoji:'🥶',art:'adj'},
+  {de:'warm',en:'warm',emoji:'🌡️',art:'adj'},
+  {de:'heiß',en:'hot',emoji:'🔥',art:'adj'},
+  {de:'nass',en:'wet',emoji:'💧',art:'adj'},
+  {de:'Es regnet',en:'It is raining',emoji:'🌧️',art:'Satz'},
+  {de:'Es schneit',en:'It is snowing',emoji:'❄️',art:'Satz'},
+  {de:'Es ist kalt',en:'It is cold',emoji:'🥶',art:'Satz'},
+  {de:'Wie ist das Wetter?',en:'What is the weather like?',emoji:'🌍',art:'Frage'},
+];
+
+function renderVocab() {
+  document.getElementById('vocabGrid').innerHTML = vocab.map(v=>`
+    <div class="vocab-item">
+      <div class="vocab-emoji">${v.emoji}</div>
+      <div>
+        <div class="vocab-de">${v.de}</div>
+        <div class="vocab-en">${v.en}</div>
+        <div class="vocab-art">${v.art}</div>
+      </div>
+    </div>`).join('');
+}
+
+function switchTab(tab, btn) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('sec-'+tab).classList.add('active');
+  btn.classList.add('active');
+  if(tab==='match') initMatch();
+  if(tab==='mcq') initMCQ();
+  if(tab==='builder') initBuilder();
+  if(tab==='write') initWrite();
+}
+
+// MATCHING
+const matchPairs = [
+  {de:'die Sonne',en:'the sun',emoji:'☀️'},
+  {de:'der Regen',en:'the rain',emoji:'🌧️'},
+  {de:'der Schnee',en:'the snow',emoji:'❄️'},
+  {de:'der Wind',en:'the wind',emoji:'💨'},
+  {de:'die Wolke',en:'the cloud',emoji:'☁️'},
+  {de:'bewölkt',en:'cloudy',emoji:'🌥️'},
+  {de:'heiß',en:'hot',emoji:'🔥'},
+  {de:'das Gewitter',en:'thunderstorm',emoji:'⛈️'},
+];
+let matchState = {selectedDE:null,selectedEN:null,matched:0,total:8};
+function shuffle(arr){return [...arr].sort(()=>Math.random()-0.5);}
+function initMatch(){
+  matchState={selectedDE:null,selectedEN:null,matched:0,total:8};
+  const sDE=shuffle(matchPairs), sEN=shuffle(matchPairs);
+  document.getElementById('matchDE').innerHTML=sDE.map(p=>`<div class="match-item" data-de="${p.de}" onclick="selectDE(this)">${p.emoji} ${p.de}</div>`).join('');
+  document.getElementById('matchEN').innerHTML=sEN.map(p=>`<div class="match-item" data-en="${p.en}" data-de="${p.de}" onclick="selectEN(this)">${p.en}</div>`).join('');
+  updateMatchScore();
+}
+function selectDE(el){
+  if(el.classList.contains('matched-ok')||el.classList.contains('disabled')) return;
+  document.querySelectorAll('#matchDE .match-item').forEach(e=>e.classList.remove('selected'));
+  el.classList.add('selected'); matchState.selectedDE=el;
+  if(matchState.selectedEN) checkMatch();
+}
+function selectEN(el){
+  if(el.classList.contains('matched-ok')||el.classList.contains('disabled')) return;
+  document.querySelectorAll('#matchEN .match-item').forEach(e=>e.classList.remove('selected'));
+  el.classList.add('selected'); matchState.selectedEN=el;
+  if(matchState.selectedDE) checkMatch();
+}
+function checkMatch(){
+  const de=matchState.selectedDE.dataset.de, enDE=matchState.selectedEN.dataset.de;
+  if(de===enDE){
+    matchState.selectedDE.classList.remove('selected'); matchState.selectedEN.classList.remove('selected');
+    matchState.selectedDE.classList.add('matched-ok','disabled'); matchState.selectedEN.classList.add('matched-ok','disabled');
+    matchState.matched++; updateMatchScore();
+  } else {
+    matchState.selectedDE.classList.add('matched-err'); matchState.selectedEN.classList.add('matched-err');
+    setTimeout(()=>{
+      matchState.selectedDE.classList.remove('matched-err','selected');
+      matchState.selectedEN.classList.remove('matched-err','selected');
+      matchState.selectedDE=null; matchState.selectedEN=null;
+    },700); return;
+  }
+  matchState.selectedDE=null; matchState.selectedEN=null;
+}
+function updateMatchScore(){
+  document.getElementById('matchFill').style.width=(matchState.matched/matchState.total*100)+'%';
+  document.getElementById('matchScoreLabel').textContent=matchState.matched+'/'+matchState.total;
+}
+function resetMatch(){initMatch();}
+
+// MCQ
+const mcqBank=[
+  {q:'Was bedeutet "sonnig" auf Englisch?',opts:['sunny','rainy','cloudy','windy'],ans:0},
+  {q:'Welches Wort bedeutet "rain" auf Deutsch?',opts:['der Schnee','der Regen','der Wind','der Nebel'],ans:1},
+  {q:'Wie sagt man "It is snowing" auf Deutsch?',opts:['Es regnet.','Es ist kalt.','Es schneit.','Es ist windig.'],ans:2},
+  {q:'Was ist der Artikel für "Sonne"?',opts:['der','das','die','ein'],ans:2},
+  {q:'Welches Wort passt? "Das Wetter ist heute sehr ___ — 30 Grad!"',opts:['kalt','nass','heiß','bewölkt'],ans:2},
+  {q:'"Wie ist das Wetter?" bedeutet...',opts:['Where is the weather?','What is the weather like?','How far is the weather?','Who is the weather?'],ans:1},
+  {q:'Was bedeutet "der Regenbogen"?',opts:['the rain','the wind','the rainbow','the cloud'],ans:2},
+  {q:'Welches Adjektiv beschreibt viele Wolken am Himmel?',opts:['sonnig','windig','bewölkt','heiß'],ans:2},
+  {q:'Was bedeutet "das Gewitter"?',opts:['fog','hail','snow','thunderstorm'],ans:3},
+  {q:'Wähle den richtigen Satz: "Es ___ heute sehr stark."',opts:['sonnig','regnet','kalt','Sonne'],ans:1},
+];
+let mcqState={current:0,score:0,answered:false,questions:[],streak:0};
+function initMCQ(){
+  mcqState={current:0,score:0,answered:false,questions:shuffle(mcqBank).slice(0,10),streak:0};
+  document.getElementById('mcqFill').style.width='0%';
+  document.getElementById('mcqScoreLabel').textContent='0/10';
+  document.getElementById('streakBanner').style.display='none';
+  renderMCQ();
+}
+function renderMCQ(){
+  const q=mcqState.questions[mcqState.current];
+  document.getElementById('mcqQuestion').textContent=q.q;
+  document.getElementById('mcqProgress').textContent=`Frage ${mcqState.current+1} / ${mcqState.questions.length}`;
+  document.getElementById('mcqNext').disabled=true;
+  document.getElementById('mcqOptions').innerHTML=q.opts.map((o,i)=>
+    `<button class="mcq-btn" onclick="answerMCQ(${i})"><span class="mcq-indicator">${['A','B','C','D'][i]}</span>${o}</button>`).join('');
+}
+function answerMCQ(idx){
+  if(mcqState.answered) return;
+  mcqState.answered=true;
+  const q=mcqState.questions[mcqState.current];
+  document.querySelectorAll('.mcq-btn').forEach((b,i)=>{
+    b.disabled=true;
+    if(i===q.ans) b.classList.add('correct');
+    else if(i===idx) b.classList.add('wrong');
+  });
+  if(idx===q.ans){
+    mcqState.score++; mcqState.streak++;
+    if(mcqState.streak>=3){
+      const banner=document.getElementById('streakBanner');
+      banner.textContent=`🔥 ${mcqState.streak}× Streak! Super gemacht!`;
+      banner.style.display='block';
+      setTimeout(()=>banner.style.display='none',2000);
+    }
+  } else { mcqState.streak=0; }
+  document.getElementById('mcqFill').style.width=(mcqState.score/mcqState.questions.length*100)+'%';
+  document.getElementById('mcqScoreLabel').textContent=mcqState.score+'/'+mcqState.questions.length;
+  document.getElementById('mcqNext').disabled=false;
+  document.getElementById('mcqNext').textContent=mcqState.current<mcqState.questions.length-1?'Weiter →':'🎉 Ergebnisse';
+}
+function nextMCQ(){
+  if(mcqState.current<mcqState.questions.length-1){
+    mcqState.current++; mcqState.answered=false; renderMCQ();
+  } else {
+    const pct=Math.round(mcqState.score/mcqState.questions.length*100);
+    const emoji=pct>=80?'🎉':pct>=50?'👍':'💪';
+    document.getElementById('mcqQuestion').textContent=`${emoji} Du hast ${mcqState.score} von ${mcqState.questions.length} richtig! (${pct}%)`;
+    document.getElementById('mcqOptions').innerHTML=`<button class="nav-btn" onclick="initMCQ()" style="width:100%;margin-top:8px;">🔄 Quiz wiederholen</button>`;
+    document.getElementById('mcqNext').disabled=true;
+  }
+}
+
+// SENTENCE BUILDER
+const sbExercises=[
+  {prompt:'Bilde einen Satz: Wie ist das Wetter heute?',hint:'It is sunny and warm today.',words:['Es','ist','heute','sonnig','und','warm','.','regnerisch','kalt'],correct:['Es','ist','heute','sonnig','und','warm','.']},
+  {prompt:'Bilde einen Satz: Beschreibe den Regen.',hint:'It is raining very strongly.',words:['Es','regnet','sehr','stark','.','schneit','heiß','die','Sonne'],correct:['Es','regnet','sehr','stark','.']},
+  {prompt:'Bilde einen Satz: Wie ist das Wetter im Winter?',hint:'It is cold and it is snowing.',words:['Es','ist','kalt','und','es','schneit','.','warm','regnet','Sonne'],correct:['Es','ist','kalt','und','es','schneit','.']},
+  {prompt:'Frage nach dem Wetter: Stelle eine Frage.',hint:'What is the weather like today?',words:['Wie','ist','das','Wetter','heute','?','warm','regnet','Es'],correct:['Wie','ist','das','Wetter','heute','?']},
+];
+let sbState={current:0,placed:[],usedIdx:[]};
+function initBuilder(){sbState.current=0; loadSBExercise();}
+function loadSBExercise(){
+  sbState.placed=[]; sbState.usedIdx=[];
+  const ex=sbExercises[sbState.current%sbExercises.length];
+  document.getElementById('sbPromptBox').innerHTML=`📝 ${ex.prompt}<br><span style="color:#95a5a6;font-size:12px;font-weight:600;">💬 Tipp: ${ex.hint}</span>`;
+  const shuffled=shuffle(ex.words.map((w,i)=>({w,i})));
+  document.getElementById('sbWordBank').innerHTML=shuffled.map(({w,i})=>`<span class="sb-word" data-idx="${i}" data-word="${w}" onclick="addWord(this)">${w}</span>`).join('');
+  document.getElementById('sbDropArea').innerHTML='<span id="sbPlaceholder" style="color:#A0B8C8;font-size:12px;font-weight:600;">Klicke auf Wörter oben...</span>';
+  const r=document.getElementById('sbResult'); r.style.display='none'; r.className='result-box';
+}
+function addWord(el){
+  if(el.classList.contains('used')) return;
+  el.classList.add('used');
+  sbState.placed.push({word:el.dataset.word,idx:el.dataset.idx});
+  const ph=document.getElementById('sbPlaceholder'); if(ph) ph.remove();
+  const drop=document.getElementById('sbDropArea');
+  const span=document.createElement('span'); span.className='sb-placed'; span.dataset.idx=el.dataset.idx;
+  span.innerHTML=el.dataset.word+' <span class="remove">✕</span>';
+  span.onclick=()=>removeWord(span,el.dataset.idx);
+  drop.appendChild(span);
+}
+function removeWord(span,idx){
+  sbState.placed=sbState.placed.filter(p=>p.idx!==idx); span.remove();
+  document.querySelector(`[data-idx="${idx}"].sb-word`).classList.remove('used');
+  if(sbState.placed.length===0) document.getElementById('sbDropArea').innerHTML='<span id="sbPlaceholder" style="color:#A0B8C8;font-size:12px;font-weight:600;">Klicke auf Wörter oben...</span>';
+}
+function checkSentence(){
+  const ex=sbExercises[sbState.current%sbExercises.length];
+  const built=sbState.placed.map(p=>p.word).join(' ');
+  const correct=ex.correct.join(' ');
+  const r=document.getElementById('sbResult'); r.style.display='block';
+  if(built.trim()===correct.trim()){r.className='result-box result-ok'; r.textContent='✅ Richtig! Super gemacht! Der Satz ist korrekt.';}
+  else{r.className='result-box result-err'; r.innerHTML=`❌ Fast! Richtige Antwort: <strong>${correct}</strong>`;}
+}
+function clearSentence(){loadSBExercise();}
+function nextSentence(){sbState.current++; loadSBExercise();}
+
+// FREE WRITING
+const fwPrompts=[
+  {prompt:'🌤 Schreib 3–5 Sätze über das Wetter heute oder in deiner Stadt. Benutze mindestens 4 Wetterwörter!',hints:['sonnig','regnerisch','Es regnet','warm','kalt','die Wolke','der Wind','bewölkt','das Gewitter']},
+  {prompt:'❄️ Beschreibe dein Lieblingswetter. Warum magst du es? Benutze Adjektive und Nomen!',hints:['Ich mag...','heiß','kalt','der Schnee','der Regen','schön','nass','Es ist...','weil']},
+  {prompt:'🌡 Stell dir vor, du rufst einen Freund an. Erzähl ihm, wie das Wetter bei dir ist. Schreib einen Dialog!',hints:['Wie ist das Wetter?','Es ist...','Hier ist es...','sonnig','regnerisch','sehr warm','ziemlich kalt','Wow!']},
+];
+let fwState={current:0};
+function initWrite(){fwState.current=0; loadFWPrompt();}
+function loadFWPrompt(){
+  const p=fwPrompts[fwState.current%fwPrompts.length];
+  document.getElementById('fwPromptBox').textContent=p.prompt;
+  document.getElementById('fwHints').innerHTML=p.hints.map(h=>`<span class="fw-hint" onclick="insertHint('${h}')">${h}</span>`).join('');
+  document.getElementById('fwText').value='';
+  document.getElementById('fwCount').textContent='0 Wörter';
+  document.getElementById('aiFeedback').style.display='none';
+}
+function insertHint(word){
+  const ta=document.getElementById('fwText'), pos=ta.selectionStart, val=ta.value;
+  const sep=val.slice(0,pos)&&!val.slice(0,pos).endsWith(' ')?' ':'';
+  ta.value=val.slice(0,pos)+sep+word+' '+val.slice(pos);
+  ta.focus(); updateWordCount();
+}
+function updateWordCount(){
+  const words=document.getElementById('fwText').value.trim().split(/\s+/).filter(Boolean);
+  document.getElementById('fwCount').textContent=words.length+' Wörter';
+}
+function nextFWPrompt(){fwState.current++; loadFWPrompt();}
+function clearFW(){document.getElementById('fwText').value=''; document.getElementById('fwCount').textContent='0 Wörter'; document.getElementById('aiFeedback').style.display='none';}
+async function getAIFeedback(){
+  const text=document.getElementById('fwText').value.trim();
+  if(!text||text.length<10){alert('Bitte schreib zuerst etwas!'); return;}
+  const fb=document.getElementById('aiFeedback');
+  fb.style.display='block'; fb.innerHTML='✨ KI analysiert deinen Text<span class="loading-dots"></span>';
+  const prompt=fwPrompts[fwState.current%fwPrompts.length].prompt;
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:`You are a friendly German teacher giving feedback to an A2-level student. The student was asked: "${prompt}"\n\nThe student wrote:\n"${text}"\n\nGive SHORT, encouraging feedback in English (max 4 sentences). Mention: 1) one thing they did well, 2) one small correction if needed (explain gently), 3) one helpful tip or example sentence. Use emoji. Be warm and motivating!`}]})});
+    const data=await res.json();
+    fb.textContent=data.content?.map(c=>c.text||'').join('')||'Feedback konnte nicht geladen werden.';
+  } catch(e){fb.textContent='⚠️ Feedback ist gerade nicht verfügbar.';}
+}
+
+renderVocab();
+initMCQ();
+initBuilder();
+</script>
+</body>
+</html>
